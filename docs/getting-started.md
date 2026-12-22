@@ -178,14 +178,14 @@ make check
 make e2e
 ```
 
-`make check` runs lint and the unit suite, which drives the MCP surface against a fake gog and
+`make check` runs lint and the main suite, which drives the MCP surface against a fake gog and
 needs no network. `make e2e` runs `scripts/fetch_gog.py`, which downloads the gog v0.40.0
 release for the current OS, checks it against `checksums.txt`, and starts the installed
 `mcp-gog-bridge` console script as a real subprocess over stdio, the way Claude Desktop starts it,
 inside an isolated configuration directory: `HOME` and `XDG_CONFIG_HOME` on POSIX, `APPDATA`,
 `LOCALAPPDATA` and `USERPROFILE` on Windows all point at a temporary directory, so the tier
-never reads or writes your own gog configuration. Both tiers run in CI on `ubuntu-latest` and
-`windows-latest`.
+never reads or writes your own gog configuration. Nothing on GitHub runs either tier: run
+both on your machine before tagging a release.
 
 `make run` starts the server on stdio with whatever `GOG_BRIDGE_*` variables the shell holds. It
 sits there reading its standard input and saying nothing, which is correct: an MCP server over

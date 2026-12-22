@@ -1,13 +1,16 @@
-.PHONY: install build check lint format test e2e run clean
+.PHONY: install hooks build check lint format test e2e run clean
 
 install:
 	uv sync --all-extras
 
+# Point git at the versioned hooks: gitleaks refuses a commit that holds a secret.
+hooks:
+	git config core.hooksPath .githooks
+
 build:
 	uv build
 
-# What CI runs, and what to run before pushing. ci.yml spells these recipes
-# out as uv commands because make is not guaranteed on the Windows runner.
+# Run it on the PC before merging and before tagging: nothing on GitHub does.
 check: lint test
 
 lint:

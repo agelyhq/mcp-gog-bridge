@@ -2,7 +2,7 @@
 
 Nothing here touches the network, and nothing replaces the runner: every test
 spawns a real process through `AsyncioProcessRunner`, so the subprocess code is
-exercised on every OS the CI matrix runs. The external dependency, the gog
+exercised on whichever OS runs the suite. The external dependency, the gog
 executable, is `fake_gog.py` behind a platform wrapper that plays the role of
 `GOG_BRIDGE_EXE`.
 """

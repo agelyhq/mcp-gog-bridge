@@ -15,7 +15,7 @@ spawns it as a real process through a platform wrapper.
 
 Every stream goes through its binary buffer. The text-mode streams depend on
 the locale and on the platform: on Windows, `sys.stdin.read()` decodes with the
-console code page (cp1252 on the CI runner, which mangles UTF-8), and a text
+console code page (cp1252 on a Windows runner, which mangles UTF-8), and a text
 `write("\\n")` comes out as `\\r\\n`. The bridge under test sends UTF-8 and
 expects `\\n`, and the assertions are byte-exact, so the fake must be too.
 """

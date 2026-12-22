@@ -112,7 +112,8 @@ an assignment to `__annotations__` after the `def` is lost because `functools.wr
 
 ```bash
 make install   # uv sync --all-extras
-make check     # lint + test, what the CI check job runs
+make hooks     # install the gitleaks pre-commit hook (core.hooksPath)
+make check     # lint + test, on the PC before merging and tagging
 make lint      # ruff check, ruff format --check, mypy, on src tests scripts
 make test      # pytest, real subprocesses, no network; the e2e directory skips
 make e2e       # fetch gog v0.40.0 into .cache/gog/ (SHA256-checked), then pytest -m e2e
@@ -122,7 +123,7 @@ make build     # uv build
 
 ## Testing
 
-Every test drives the real MCP surface with `fastmcp.Client(server)`, and the real
+No unit tests: every test drives the real MCP surface with `fastmcp.Client(server)`, and the real
 `AsyncioProcessRunner`: nothing patches the subprocess layer. The external dependency is the
 gog process, played by `tests/fake_gog.py` behind a wrapper that `conftest.write_wrapper`
 builds per platform (`.cmd` on Windows invoking `sys.executable`, a `#!/bin/sh` `exec` script
@@ -159,11 +160,10 @@ stdio client starts from its own short allowlist of inherited variables, so the 
 `GOG_*` never reach the bridge. No credential exists there, so `drive ls` and `gmail send`
 fail inside gog with exit 10 and "OAuth client credentials missing" on stderr, naming a path
 under the isolated home, which the test asserts. Every call is held under 30 s, far from
-the 120 s default timeout. The tier runs in CI as the `e2e` job on `ubuntu-latest` and
-`windows-latest` after `check`.
+the 120 s default timeout. Run it with `make e2e` on the PC before tagging.
 
 `tests/e2e/__init__.py` exists so the directory's conftest imports as `e2e.conftest`;
-without it pytest loads both conftest modules under the bare name `conftest` and the unit
+without it pytest loads both conftest modules under the bare name `conftest` and the main
 tier's `from conftest import ...` lands in the wrong file (measured 2026-09-16).
 
 ## Gotchas, dated
@@ -180,16 +180,16 @@ tier's `from conftest import ...` lands in the wrong file (measured 2026-09-16).
 - 2026-09-16: a stdlib dataclass used as a pydantic field must annotate with builtins
   (`dict[str, str]`), not `Mapping` imported under `TYPE_CHECKING`, or pydantic raises
   "not fully defined" at the first `Settings()`.
-- 2026-09-16: GNU make is not guaranteed on the `windows-latest` runner image, so `ci.yml`
-  spells out the lint and test recipes as `uv run` commands. Keep them identical to the
-  Makefile; `release.yml` runs on Ubuntu and keeps calling make.
 - 2026-09-16: first Windows run went red because `tests/fake_gog.py` used text-mode streams
-  (CRLF, cp1252); the fake now uses binary streams and the `windows-latest` jobs are green
-  (run 35086557317). Keep the fake byte-exact.
+  (CRLF, cp1252); the fake now uses binary streams. Keep the fake byte-exact.
+- 2026-12-22: nothing runs on Windows automatically any more. After a change to the process
+  runner, run `uv run pytest` on a Windows machine: the `.cmd` wrapper, `CREATE_NO_WINDOW` and
+  the process-tree kill are exercised nowhere else.
 
 ## Publishing
 
 Version lives in `pyproject.toml` only. A published GitHub release triggers `release.yml`,
-which checks the tag against that version, runs the gates, builds, then uploads through PyPI
+which checks the tag against that version, builds, then uploads through PyPI
 trusted publishing (environment `pypi`, no token anywhere). Bump the version and add the
-CHANGELOG entry in the same commit, tag `vX.Y.Z`, publish the release.
+CHANGELOG entry in the same commit, run
+`make check e2e` on the PC (nothing on GitHub lints or tests), tag `vX.Y.Z`, publish the release.
