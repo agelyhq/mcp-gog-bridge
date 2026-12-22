@@ -1,6 +1,6 @@
 """Download the gog v0.40.0 release binary for this machine and print its path.
 
-Standard library only, so it runs before `uv sync` and on a bare CI runner. The
+Standard library only, so it runs before `uv sync` and on a bare machine. The
 archive and checksums.txt land in .cache/gog/ (or --cache-dir), the SHA256 is
 checked against checksums.txt before anything is extracted, and a second run
 with a valid cache touches no network. A checksum mismatch removes the archive
